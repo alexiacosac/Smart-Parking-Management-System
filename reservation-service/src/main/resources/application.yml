@@ -1,0 +1,35 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: reservation-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/reservation_db}
+    username: ${DB_USER:reservation}
+    password: ${DB_PASSWORD:reservation}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  sql:
+    init:
+      mode: always
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USER:parking}
+    password: ${RABBITMQ_PASSWORD:parking}
+    connection-timeout: 2s
+
+services:
+  parking-url: ${PARKING_SERVICE_URL:http://localhost:8081}
+  payment-url: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+
+reservation:
+  hold: ${RESERVATION_HOLD:15m}
+  expiry-check: ${RESERVATION_EXPIRY_CHECK:10s}
+  demo-data: ${DEMO_DATA:true}
+
+parking:
+  events:
+    exchange: parking.events

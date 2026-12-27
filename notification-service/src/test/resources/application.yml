@@ -1,0 +1,10 @@
+spring:
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
+
+parking:
+  time-zone: Europe/Bucharest
+  events:
+    exchange: parking.events

@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2733; background: #f4f6f8; }
+header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+  padding: .75rem 1.5rem; background: #17324d; color: #fff; }
+h1 { font-size: 1.3rem; margin: 0; }
+h2 { font-size: 1.1rem; margin-top: 0; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
+[hidden] { display: none !important; }
+#message { margin: 0; padding: 0 1.5rem; min-height: 1.5rem; font-weight: 600; color: #1b6b3a; }
+#message.error { color: #b3261e; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem;
+  padding: 1rem 1.5rem; align-items: start; }
+section { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 1.25rem; min-width: 0; }
+label { display: inline-flex; gap: .4rem; align-items: center; margin: 0 .75rem .5rem 0; }
+input, select, button { font: inherit; padding: .3rem .6rem; border: 1px solid #9aa7b4; border-radius: 5px; }
+header input { width: 8rem; }
+button { background: #1f5f99; border-color: #1f5f99; color: #fff; cursor: pointer; }
+button:hover { background: #17324d; }
+button.plain { background: #fff; color: #1f5f99; }
+:focus-visible { outline: 3px solid #f2a900; outline-offset: 1px; }
+#spaces { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; }
+.space { border: 1px solid; border-left-width: 6px; border-radius: 6px; padding: .5rem .6rem; }
+.space strong { display: block; font-size: 1.1rem; }
+.space span { display: block; font-size: .85rem; }
+.space button { margin-top: .35rem; padding: .15rem .5rem; font-size: .85rem; }
+.AVAILABLE { border-color: #2e8b57; background: #eef8f2; }
+.RESERVED { border-color: #c98a00; background: #fff8e6; }
+.OCCUPIED { border-color: #b3261e; background: #fdf0ef; }
+.OUT_OF_SERVICE { border-color: #6b7785; background: #eef0f2; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+td, th { text-align: left; padding: .3rem .5rem .3rem 0; border-bottom: 1px solid #e3e8ec; white-space: nowrap; }
+ul { padding-left: 1.1rem; font-size: .9rem; }
+.hint { font-size: .85rem; color: #55616d; margin: 0 0 .5rem; }

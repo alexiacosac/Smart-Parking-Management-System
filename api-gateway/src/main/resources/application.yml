@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+          default-filters:
+            # the password is checked here and is not passed on to the services
+            - RemoveRequestHeader=Authorization
+          routes:
+            - id: parking-service
+              uri: ${PARKING_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/locations/**
+            - id: reservation-service
+              uri: ${RESERVATION_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/reservations/**,/api/sessions/**,/api/users/**
+            - id: payment-service
+              uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/payments/**
+            - id: notification-service
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/notifications/**
+
+gateway:
+  admin-password: ${ADMIN_PASSWORD:admin123}
+  driver-password: ${DRIVER_PASSWORD:driver123}

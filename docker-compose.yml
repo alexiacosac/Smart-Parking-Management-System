@@ -1,0 +1,113 @@
+# Same structure as the deployment diagram (requirement 6.2). Only the gateway and the RabbitMQ
+# management page are reachable from outside. The passwords are demo values for local use.
+name: smart-parking
+
+x-service: &service
+  restart: unless-stopped
+  mem_limit: 512m
+
+x-rabbitmq-env: &rabbitmq-env
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_USER: parking
+  RABBITMQ_PASSWORD: parking
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # over TCP: this answers only after the init script has finished
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "payment", "-d", "payment_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq # keeps the queues in the volume when the container is recreated
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: parking
+      RABBITMQ_DEFAULT_PASS: parking
+    ports:
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 15s
+      retries: 20
+      start_period: 120s # RabbitMQ can boot slowly on a busy computer
+
+  parking-service:
+    <<: *service
+    build: ./parking-service
+    image: smart-parking/parking-service
+    environment:
+      <<: *rabbitmq-env
+      DB_URL: jdbc:postgresql://postgres:5432/parking_db
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  payment-service:
+    <<: *service
+    build: ./payment-service
+    image: smart-parking/payment-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/payment_db
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  reservation-service:
+    <<: *service
+    build: ./reservation-service
+    image: smart-parking/reservation-service
+    environment:
+      <<: *rabbitmq-env
+      DB_URL: jdbc:postgresql://postgres:5432/reservation_db
+      PARKING_SERVICE_URL: http://parking-service:8081
+      PAYMENT_SERVICE_URL: http://payment-service:8083
+      RESERVATION_HOLD: ${RESERVATION_HOLD:-15m}
+      RESERVATION_EXPIRY_CHECK: ${RESERVATION_EXPIRY_CHECK:-10s}
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  notification-service:
+    <<: *service
+    build: ./notification-service
+    image: smart-parking/notification-service
+    environment:
+      <<: *rabbitmq-env
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  api-gateway:
+    <<: *service
+    build: ./api-gateway
+    image: smart-parking/api-gateway
+    environment:
+      PARKING_SERVICE_URL: http://parking-service:8081
+      RESERVATION_SERVICE_URL: http://reservation-service:8082
+      PAYMENT_SERVICE_URL: http://payment-service:8083
+      NOTIFICATION_SERVICE_URL: http://notification-service:8084
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      DRIVER_PASSWORD: ${DRIVER_PASSWORD:-driver123}
+    ports:
+      - "${GATEWAY_PORT:-8088}:8080"
+    depends_on:
+      - parking-service
+      - reservation-service
+      - payment-service
+      - notification-service
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

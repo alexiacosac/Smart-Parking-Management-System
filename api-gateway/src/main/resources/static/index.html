@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Parking</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Smart Parking</h1>
+  <form id="login">
+    <label>Account <input name="user" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Log in</button>
+  </form>
+  <div id="account" hidden><span id="who"></span> <button id="logout" type="button">Log out</button></div>
+</header>
+<p id="message" role="status"></p>
+
+<main>
+  <section>
+    <h2>Live availability</h2>
+    <label>Location <select id="location"></select></label>
+    <p id="pricing"></p>
+    <p id="counters"></p>
+    <div id="spaces"></div>
+  </section>
+
+  <section class="driver" hidden>
+    <h2>My parking</h2>
+    <label>Driver <select id="user"></select></label>
+    <label>Pay with <select id="method"><option>CARD</option><option>WALLET</option><option>CASH</option></select></label>
+    <h3>Reservations</h3>
+    <div class="scroll"><table id="reservations"></table></div>
+    <h3>Sessions</h3>
+    <div class="scroll"><table id="sessions"></table></div>
+    <h3>Notifications</h3>
+    <ul id="notifications"></ul>
+  </section>
+
+  <section class="admin" hidden>
+    <h2>Administration</h2>
+    <form id="new-location">
+      <h3>New location</h3>
+      <label>Name <input name="name" required maxlength="100"></label>
+      <label>Address <input name="address" required maxlength="200"></label>
+      <p class="hint">It starts with hourly pricing of 5 RON. Change it below.</p>
+      <button>Create location</button>
+    </form>
+    <form id="new-space">
+      <h3>New space in the selected location</h3>
+      <label>Code <input name="code" required maxlength="20"></label>
+      <label>Type <select name="type"><option>STANDARD</option><option>ELECTRIC</option><option>DISABLED</option><option>MOTORCYCLE</option></select></label>
+      <button>Add space</button>
+    </form>
+    <form id="change-pricing">
+      <h3>Pricing of the selected location</h3>
+      <label>Rule <select name="type"><option>HOURLY</option><option>FLAT_RATE</option><option>PEAK_OFF_PEAK</option><option>DAILY_CAP</option></select></label>
+      <label data-for="HOURLY DAILY_CAP">Hourly rate <input name="hourlyRate" type="number" min="0" step="0.01"></label>
+      <label data-for="DAILY_CAP">Daily cap <input name="dailyCap" type="number" min="0" step="0.01"></label>
+      <label data-for="FLAT_RATE">Flat fee <input name="flatFee" type="number" min="0" step="0.01"></label>
+      <label data-for="PEAK_OFF_PEAK">Peak rate <input name="peakRate" type="number" min="0" step="0.01"></label>
+      <label data-for="PEAK_OFF_PEAK">Off-peak rate <input name="offPeakRate" type="number" min="0" step="0.01"></label>
+      <label data-for="PEAK_OFF_PEAK">Peak from <input name="peakStart" type="time"></label>
+      <label data-for="PEAK_OFF_PEAK">Peak until <input name="peakEnd" type="time"></label>
+      <label>Free minutes <input name="freeMinutes" type="number" min="0" value="0"></label>
+      <button>Change pricing</button>
+    </form>
+    <button id="delete-location" type="button">Delete the selected location</button>
+  </section>
+</main>
+</body>
+</html>

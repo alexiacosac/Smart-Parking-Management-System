@@ -1,0 +1,23 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: notification-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USER:parking}
+    password: ${RABBITMQ_PASSWORD:parking}
+    listener:
+      simple:
+        # after 3 failed attempts the message goes to the dead-letter queue
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+
+parking:
+  time-zone: ${PARKING_TIME_ZONE:Europe/Bucharest}
+  events:
+    exchange: parking.events
